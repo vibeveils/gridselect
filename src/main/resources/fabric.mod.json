@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "gridselect",
+	"version": "${version}",
+	"name": "Grid Select",
+	"description": "Shows your singleplayer worlds and multiplayer servers as a customisable, keyboard-friendly grid of tiles, with at-a-glance icons for game mode, difficulty, ping and more.",
+	"authors": ["You"],
+	"license": "MIT",
+	"icon": "assets/gridselect/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.gridselect.GridSelectClient"],
+		"modmenu": ["dev.gridselect.compat.ModMenuIntegration"]
+	},
+	"mixins": [
+		{
+			"config": "gridselect.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25"
+	},
+	"suggests": {
+		"modmenu": "*"
+	}
+}
