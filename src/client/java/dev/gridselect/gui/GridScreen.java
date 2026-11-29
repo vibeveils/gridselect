@@ -126,7 +126,7 @@ public abstract class GridScreen<T extends GridTile> extends Screen implements T
 		if (sorting) {
 			this.sortButton = this.addRenderableWidget(new LabelButton(rowX, 22, sortWidth, BUTTON_HEIGHT, this.sortButtonLabel(),
 					() -> Component.translatable("gridselect.sort.tooltip"), () -> this.uiScale,
-					b -> this.onSortPressed(), Button.DEFAULT_NARRATION));
+					b -> this.onSortPressed(), java.util.function.Supplier::get));
 			this.orderButton = this.addRenderableWidget(new LabelButton(rowX + sortWidth + 4, 22, BUTTON_HEIGHT, BUTTON_HEIGHT,
 					this.orderArrow(), this::orderLabel, () -> this.uiScale, b -> this.onOrderPressed(),
 					defaultNarration -> Component.translatable("narration.button", this.orderLabel())));

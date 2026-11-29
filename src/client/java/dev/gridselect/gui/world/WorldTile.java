@@ -65,7 +65,7 @@ public class WorldTile implements GridTile {
 	public WorldTile(Minecraft minecraft, LevelSummary summary, int index) {
 		this.summary = summary;
 		this.icon = FaviconTexture.forWorld(minecraft.getTextureManager(), summary.getLevelId());
-		this.loadIcon(summary.getIconPath());
+		this.loadIcon(findIconPath(minecraft, summary));
 
 		String name = summary.getLevelName();
 		if (name == null || name.isBlank()) {
@@ -139,6 +139,21 @@ public class WorldTile implements GridTile {
 			narrate.append(CommonComponents.NARRATION_SEPARATOR).append(info);
 		}
 		this.narration = narrate;
+	}
+
+	/**
+	 * The world's icon.png. Older versions exposed it on LevelSummary (getIconPath); 26.3 doesn't, so fall back
+	 * to the standard location inside the world folder.
+	 */
+	private static @Nullable Path findIconPath(Minecraft minecraft, LevelSummary summary) {
+		if (Reflect.call(summary, "getIconPath", "iconPath") instanceof Path path) {
+			return path;
+		}
+		try {
+			return minecraft.getLevelSource().getBaseDir().resolve(summary.getLevelId()).resolve("icon.png");
+		} catch (RuntimeException e) {
+			return null;
+		}
 	}
 
 	private void loadIcon(@Nullable Path iconPath) {
