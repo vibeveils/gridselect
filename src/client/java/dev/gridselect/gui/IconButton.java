@@ -7,8 +7,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.function.DoubleSupplier;
 
@@ -19,15 +17,15 @@ public class IconButton extends Button.Plain {
 	private static final Identifier BUTTON_DISABLED = Identifier.withDefaultNamespace("widget/button_disabled");
 
 	public enum Icon {
-		LAYOUT(new ItemStack(Items.PAINTING)),
-		CLASSIC(new ItemStack(Items.WRITABLE_BOOK)),
-		FILTER(new ItemStack(Items.HOPPER)),
-		CLEAR(new ItemStack(Items.BARRIER));
+		LAYOUT("item/painting"),
+		CLASSIC("item/writable_book"),
+		FILTER("item/hopper"),
+		CLEAR("item/barrier");
 
-		final ItemStack stack;
+		final Identifier texture;
 
-		Icon(ItemStack stack) {
-			this.stack = stack;
+		Icon(String path) {
+			this.texture = Draw.itemTexture(path);
 		}
 	}
 
@@ -45,7 +43,7 @@ public class IconButton extends Button.Plain {
 		Identifier sprite = !this.active ? BUTTON_DISABLED : this.isHoveredOrFocused() ? BUTTON_HIGHLIGHTED : BUTTON;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 		int iconSize = Math.min(16, this.getWidth() - 4);
-		Draw.item(g, this.icon.stack, this.getX() + (this.getWidth() - iconSize) / 2, this.getY() + (this.getHeight() - iconSize) / 2, iconSize);
+		Draw.icon(g, this.icon.texture, this.getX() + (this.getWidth() - iconSize) / 2, this.getY() + (this.getHeight() - iconSize) / 2, iconSize, iconSize);
 
 		if (this.isHoveredOrFocused()) {
 			// Drawn by hand (not a widget Tooltip) so it lands in the right place under Grid Select's own GUI scale.

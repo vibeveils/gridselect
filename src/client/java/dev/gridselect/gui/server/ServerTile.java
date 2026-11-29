@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.gridselect.config.GridConfig;
 import dev.gridselect.gui.Badge;
 import dev.gridselect.gui.GridTile;
+import dev.gridselect.util.Draw;
 import dev.gridselect.util.Texts;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -14,8 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -175,7 +174,7 @@ public class ServerTile implements GridTile {
 	public List<Badge> badges() {
 		List<Badge> out = new ArrayList<>();
 		if (this.lan) {
-			out.add(Badge.item(new ItemStack(Items.COMPARATOR), Component.translatable("lanServer.title")).withText(Component.literal("LAN")));
+			out.add(Badge.texture(Draw.itemTexture("item/comparator"), Component.translatable("lanServer.title")).withText(Component.literal("LAN")));
 			return out;
 		}
 		Component players = this.players();
@@ -186,7 +185,7 @@ public class ServerTile implements GridTile {
 					tip.append(Component.literal("\n")).append(name);
 				}
 			}
-			out.add(Badge.item(new ItemStack(Items.PLAYER_HEAD), tip).withText(players));
+			out.add(Badge.texture(Draw.itemTexture("item/totem_of_undying"), tip).withText(players));
 		}
 		if (this.state() == ServerData.State.INCOMPATIBLE) {
 			out.add(Badge.sprite(Identifier.withDefaultNamespace("world_list/warning"),

@@ -97,6 +97,16 @@ public abstract class GridScreen<T extends GridTile> extends Screen implements T
 
 	@Override
 	protected void init() {
+		try {
+			this.initGrid();
+		} catch (RuntimeException | LinkageError e) {
+			// Never leave the player on a broken, empty screen: log it and fall back to the vanilla list.
+			org.slf4j.LoggerFactory.getLogger("Grid Select").error("Grid Select screen failed to open; showing the vanilla list instead", e);
+			this.minecraft.execute(this::openClassic);
+		}
+	}
+
+	private void initGrid() {
 		this.uiScale = computeUiScale();
 		this.layoutWidth = Math.max(1, (int) Math.ceil(this.width / this.uiScale));
 		this.layoutHeight = Math.max(1, (int) Math.ceil(this.height / this.uiScale));

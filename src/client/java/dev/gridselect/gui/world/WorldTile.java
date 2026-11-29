@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.gridselect.gui.Badge;
 import dev.gridselect.gui.GridTile;
 import dev.gridselect.config.GridConfig;
+import dev.gridselect.util.Draw;
 import dev.gridselect.util.Format;
 import dev.gridselect.util.Reflect;
 import net.minecraft.ChatFormatting;
@@ -15,8 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.storage.LevelSummary;
 import org.jspecify.annotations.Nullable;
@@ -99,17 +98,17 @@ public class WorldTile implements GridTile {
 		}
 		this.modeLine = mode;
 
-		this.badges.add(Badge.item(gameModeIcon(this.gameType), Component.translatable("gridselect.badge.gameMode", this.gameType.getLongDisplayName())));
+		this.badges.add(Badge.texture(gameModeIcon(this.gameType), Component.translatable("gridselect.badge.gameMode", this.gameType.getLongDisplayName())));
 		if (hardcore) {
 			this.badges.add(Badge.sprite(HARDCORE_HEART, Component.translatable("gameMode.hardcore")));
 		} else if (difficulty != null) {
-			this.badges.add(Badge.item(difficultyIcon(difficulty), Component.translatable("gridselect.badge.difficulty", difficulty.getDisplayName())));
+			this.badges.add(Badge.texture(difficultyIcon(difficulty), Component.translatable("gridselect.badge.difficulty", difficulty.getDisplayName())));
 		}
 		if (cheats) {
-			this.badges.add(Badge.item(new ItemStack(Items.COMMAND_BLOCK), Component.translatable("gridselect.badge.cheats")));
+			this.badges.add(Badge.texture(Draw.itemTexture("item/command_block_minecart"), Component.translatable("gridselect.badge.cheats")));
 		}
 		if (summary.isExperimental()) {
-			this.badges.add(Badge.item(new ItemStack(Items.EXPERIENCE_BOTTLE), Component.translatable("gridselect.badge.experimental")));
+			this.badges.add(Badge.texture(Draw.itemTexture("item/experience_bottle"), Component.translatable("gridselect.badge.experimental")));
 		}
 
 		// --- Warnings (locked / incompatible / downgrade...) ------------------------------------
@@ -169,21 +168,21 @@ public class WorldTile implements GridTile {
 		}
 	}
 
-	private static ItemStack gameModeIcon(GameType type) {
-		return new ItemStack(switch (type) {
-			case CREATIVE -> Items.GRASS_BLOCK;
-			case ADVENTURE -> Items.FILLED_MAP;
-			case SPECTATOR -> Items.ENDER_EYE;
-			default -> Items.IRON_SWORD;
+	private static Identifier gameModeIcon(GameType type) {
+		return Draw.itemTexture(switch (type) {
+			case CREATIVE -> "block/grass_block_side";
+			case ADVENTURE -> "item/map";
+			case SPECTATOR -> "item/ender_eye";
+			default -> "item/iron_sword";
 		});
 	}
 
-	private static ItemStack difficultyIcon(Difficulty difficulty) {
-		return new ItemStack(switch (difficulty) {
-			case PEACEFUL -> Items.POPPY;
-			case EASY -> Items.ZOMBIE_HEAD;
-			case NORMAL -> Items.SKELETON_SKULL;
-			default -> Items.WITHER_SKELETON_SKULL;
+	private static Identifier difficultyIcon(Difficulty difficulty) {
+		return Draw.itemTexture(switch (difficulty) {
+			case PEACEFUL -> "block/poppy";
+			case EASY -> "item/rotten_flesh";
+			case NORMAL -> "item/bone";
+			default -> "block/wither_rose";
 		});
 	}
 

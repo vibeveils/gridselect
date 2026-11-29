@@ -8,7 +8,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.world.item.ItemStack;
 
 /** Drawing helpers shared by the tiles and screens. All colours are ARGB. */
 public final class Draw {
@@ -38,14 +37,18 @@ public final class Draw {
 		return Language.getInstance().getVisualOrder(FormattedText.composite(trimmed, ELLIPSIS));
 	}
 
-	/** Draws an item at an arbitrary pixel size (items are natively 16x16). */
-	public static void item(GuiGraphicsExtractor g, ItemStack stack, int x, int y, int size) {
-		g.pose().pushMatrix();
-		g.pose().translate(x, y);
-		float scale = size / 16.0F;
-		g.pose().scale(scale, scale);
-		g.fakeItem(stack, 0, 0);
-		g.pose().popMatrix();
+	/**
+	 * Draws a plain 16x16 texture (e.g. {@code minecraft:textures/item/iron_sword.png}) at any size.
+	 * Used instead of rendering real items: in 26.3 items can't be created on the title screen, before a world
+	 * has loaded, but their texture files are always available.
+	 */
+	public static void icon(GuiGraphicsExtractor g, Identifier texture, int x, int y, int w, int h) {
+		g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, w, h, 16, 16, 16, 16);
+	}
+
+	/** Shorthand for a vanilla item/block texture path, e.g. {@code itemTexture("item/iron_sword")}. */
+	public static Identifier itemTexture(String path) {
+		return Identifier.withDefaultNamespace("textures/" + path + ".png");
 	}
 
 	public static void sprite(GuiGraphicsExtractor g, Identifier sprite, int x, int y, int w, int h) {

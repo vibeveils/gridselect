@@ -6,10 +6,10 @@ Grid Select replaces the **Select World** and **Play Multiplayer** lists with a 
 
 **World tiles**
 - Shows the world icon (cropped so it doesn't stretch), the world name and when you last played it.
-- Info icons, using the game's own items:
+- Info icons, drawn from the game's own item textures (real items can't be created on the title screen in 26.3):
   - Game mode: iron sword for Survival, grass block for Creative, map for Adventure, Eye of Ender for Spectator.
-  - Difficulty: poppy for Peaceful, then zombie head, skeleton skull and wither skeleton skull for Easy to Hard.
-  - Hardcore heart, a command block if cheats are on, and an XP bottle for experimental features.
+  - Difficulty: poppy for Peaceful, then rotten flesh, bone and wither rose for Easy, Normal and Hard.
+  - Hardcore heart, a command block minecart if cheats are on, and an XP bottle for experimental features.
   - A warning or error marker in the corner when a world is locked, from another version or can't be opened.
 - Hover over an icon to see what it means.
 

@@ -238,8 +238,9 @@ public final class TileRenderer {
 	}
 
 	private static void drawIcon(GuiGraphicsExtractor g, Badge badge, int x, int y, int w, int h) {
-		if (badge.item() != null) {
-			Draw.item(g, badge.item(), x, y, Math.min(w, h));
+		if (badge.texture() != null) {
+			int size = Math.min(w, h);
+			Draw.icon(g, badge.texture(), x, y, size, size);
 		} else if (badge.sprite() != null) {
 			Draw.sprite(g, badge.sprite(), x, y, w, h);
 		}
