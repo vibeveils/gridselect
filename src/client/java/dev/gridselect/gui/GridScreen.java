@@ -2,6 +2,7 @@ package dev.gridselect.gui;
 
 import dev.gridselect.config.GridConfig;
 import dev.gridselect.config.GridConfigScreen;
+import dev.gridselect.mixin.GuiGraphicsExtractorAccessor;
 import dev.gridselect.util.Reflect;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -166,7 +167,7 @@ public abstract class GridScreen<T extends GridTile> extends Screen implements T
 		}
 		this.addRenderableWidget(new IconButton(iconX, 22, BUTTON_HEIGHT, IconButton.Icon.LAYOUT,
 				Component.translatable("gridselect.button.layout"), () -> this.uiScale,
-				b -> this.minecraft.gui.setScreen(new GridConfigScreen(this))));
+				b -> this.minecraft.gui.setScreen(new GridConfigScreen(this).openAt(GridConfigScreen.LAYOUT))));
 		this.addRenderableWidget(new IconButton(iconX + step, 22, BUTTON_HEIGHT, IconButton.Icon.CLASSIC,
 				Component.translatable("gridselect.button.classic"), () -> this.uiScale,
 				b -> this.openClassic()));
@@ -428,21 +429,29 @@ public abstract class GridScreen<T extends GridTile> extends Screen implements T
 	// Rendering (scaled)
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		int mx = (int) (mouseX / this.uiScale);
-		int my = (int) (mouseY / this.uiScale);
+	public void extractRenderState(GuiGraphicsExtractor g) {
+		// Widgets read the mouse from the graphics object, so give it our scaled position while we draw.
+		GuiGraphicsExtractorAccessor mouse = (GuiGraphicsExtractorAccessor) g;
+		int realX = mouse.gridselect$getMouseX();
+		int realY = mouse.gridselect$getMouseY();
+		mouse.gridselect$setMouseX((int) Math.floor(realX / this.uiScale));
+		mouse.gridselect$setMouseY((int) Math.floor(realY / this.uiScale));
 		g.pose().pushMatrix();
 		g.pose().scale(this.uiScale, this.uiScale);
 
-		super.extractRenderState(g, mx, my, partialTick);
-		g.centeredText(this.font, this.title, this.layoutWidth / 2, 8, 0xFFFFFFFF);
-		this.extractCount(g);
-		if (GridConfig.get().showDetailsBar) {
-			this.extractDetailsBar(g);
+		try {
+			super.extractRenderState(g);
+			g.centeredText(this.font, this.title, this.layoutWidth / 2, 8, 0xFFFFFFFF);
+			this.extractCount(g);
+			if (GridConfig.get().showDetailsBar) {
+				this.extractDetailsBar(g);
+			}
+			this.extractExtras(g, g.mouseX(), g.mouseY());
+		} finally {
+			g.pose().popMatrix();
+			mouse.gridselect$setMouseX(realX);
+			mouse.gridselect$setMouseY(realY);
 		}
-		this.extractExtras(g, mx, my);
-
-		g.pose().popMatrix();
 	}
 
 	/** "5 of 20 shown (2 filters)" at the top right of the page, only when something is hidden. */

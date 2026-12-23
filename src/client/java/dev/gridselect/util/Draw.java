@@ -2,7 +2,7 @@ package dev.gridselect.util;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -39,11 +39,11 @@ public final class Draw {
 
 	/**
 	 * Draws a plain 16x16 texture (e.g. {@code minecraft:textures/item/iron_sword.png}) at any size.
-	 * Used instead of rendering real items: in 26.3 items can't be created on the title screen, before a world
+	 * Used instead of rendering real items: since 26.3 items can't be created on the title screen, before a world
 	 * has loaded, but their texture files are always available.
 	 */
 	public static void icon(GuiGraphicsExtractor g, Identifier texture, int x, int y, int w, int h) {
-		g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, w, h, 16, 16, 16, 16);
+		g.blit(GuiPipeline.TEXTURED, texture, x, y, 0.0F, 0.0F, w, h, 16, 16, 16, 16);
 	}
 
 	/** Shorthand for a vanilla item/block texture path, e.g. {@code itemTexture("item/iron_sword")}. */
@@ -52,7 +52,7 @@ public final class Draw {
 	}
 
 	public static void sprite(GuiGraphicsExtractor g, Identifier sprite, int x, int y, int w, int h) {
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, w, h);
+		g.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, w, h);
 	}
 
 	/**
@@ -70,7 +70,7 @@ public final class Draw {
 		}
 		float u = (size - regionW) / 2.0F;
 		float v = (size - regionH) / 2.0F;
-		g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, w, h, regionW, regionH, size, size, tint);
+		g.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, w, h, regionW, regionH, size, size, tint);
 	}
 
 	public static int withAlpha(int rgb, float alpha) {

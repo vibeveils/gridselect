@@ -21,9 +21,9 @@ public class LabelButton extends Button.Plain {
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		super.extractContents(g, mouseX, mouseY, partialTick);
-		if (this.isHoveredOrFocused()) {
+	public void extractContents(GuiGraphicsExtractor g) {
+		super.extractContents(g);
+		if (this.isHighlighted()) {
 			double scale = this.uiScale.getAsDouble();
 			g.setTooltipForNextFrame(Minecraft.getInstance().font.split(this.tooltip.get(), 220),
 					(int) Math.round(this.getX() * scale), (int) Math.round((this.getBottom() + 14) * scale));

@@ -6,16 +6,15 @@ import dev.gridselect.config.GridConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarratedElementType;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 
@@ -140,7 +139,7 @@ public class TileGrid<T extends GridTile> extends AbstractWidget {
 	}
 
 	public void setSelected(int index) {
-		int clamped = this.tiles.isEmpty() ? -1 : Mth.clamp(index, 0, this.tiles.size() - 1);
+		int clamped = this.tiles.isEmpty() ? -1 : Math.clamp(index, 0, this.tiles.size() - 1);
 		if (clamped != this.selected) {
 			this.selected = clamped;
 			this.actions.selectionChanged(this.getSelected());
@@ -202,7 +201,7 @@ public class TileGrid<T extends GridTile> extends AbstractWidget {
 		this.tileHeight = TileRenderer.tileHeight(config.tileStyle, this.tileWidth, config.showBadges);
 		int gridWidth = this.columns * this.tileWidth + (this.columns - 1) * this.gap;
 		this.originX = this.contentLeft + (available - gridWidth) / 2;
-		this.scroll = Mth.clamp(this.scroll, 0.0, this.maxScroll());
+		this.scroll = Math.clamp(this.scroll, 0.0, this.maxScroll());
 	}
 
 	public int getColumns() {
@@ -241,7 +240,7 @@ public class TileGrid<T extends GridTile> extends AbstractWidget {
 		} else if (top + this.tileHeight + PAD_BOTTOM > this.scroll + this.getHeight()) {
 			this.scroll = top + this.tileHeight + PAD_BOTTOM - this.getHeight();
 		}
-		this.scroll = Mth.clamp(this.scroll, 0.0, this.maxScroll());
+		this.scroll = Math.clamp(this.scroll, 0.0, this.maxScroll());
 	}
 
 	private int indexAt(double mouseX, double mouseY) {
@@ -273,14 +272,16 @@ public class TileGrid<T extends GridTile> extends AbstractWidget {
 
 	private int scrollbarThumbHeight() {
 		int h = this.getHeight();
-		return Mth.clamp((int) ((float) (h * h) / Math.max(1, this.contentHeight())), 32, Math.max(32, h - 8));
+		return Math.clamp((int) ((float) (h * h) / Math.max(1, this.contentHeight())), 32, Math.max(32, h - 8));
 	}
 
 	// ---------------------------------------------------------------------------------------------
 	// Rendering
 
 	@Override
-	protected void extractWidgetRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	protected void extractWidgetRenderState(GuiGraphicsExtractor g) {
+		int mouseX = g.mouseX();
+		int mouseY = g.mouseY();
 		GridConfig config = GridConfig.get();
 		boolean inWorld = this.minecraft.level != null;
 		int x = this.getX();
@@ -289,7 +290,7 @@ public class TileGrid<T extends GridTile> extends AbstractWidget {
 		int h = this.getHeight();
 
 		// Same list background + separators as vanilla's selection lists
-		g.blit(RenderPipelines.GUI_TEXTURED, inWorld ? INWORLD_MENU_LIST_BACKGROUND : MENU_LIST_BACKGROUND,
+		g.blit(GuiPipeline.TEXTURED, inWorld ? INWORLD_MENU_LIST_BACKGROUND : MENU_LIST_BACKGROUND,
 				x, y, (float) this.getRight(), (float) (this.getBottom() + (int) this.scroll), w, h, 32, 32);
 
 		// Animations
@@ -333,15 +334,15 @@ public class TileGrid<T extends GridTile> extends AbstractWidget {
 		}
 		g.disableScissor();
 
-		g.blit(RenderPipelines.GUI_TEXTURED, inWorld ? INWORLD_HEADER_SEPARATOR : HEADER_SEPARATOR, x, y - 2, 0.0F, 0.0F, w, 2, 32, 2);
-		g.blit(RenderPipelines.GUI_TEXTURED, inWorld ? INWORLD_FOOTER_SEPARATOR : FOOTER_SEPARATOR, x, this.getBottom(), 0.0F, 0.0F, w, 2, 32, 2);
+		g.blit(GuiPipeline.TEXTURED, inWorld ? INWORLD_HEADER_SEPARATOR : HEADER_SEPARATOR, x, y - 2, 0.0F, 0.0F, w, 2, 32, 2);
+		g.blit(GuiPipeline.TEXTURED, inWorld ? INWORLD_FOOTER_SEPARATOR : FOOTER_SEPARATOR, x, this.getBottom(), 0.0F, 0.0F, w, 2, 32, 2);
 
 		if (this.scrollbarVisible()) {
 			int sx = this.scrollbarX();
 			int thumb = this.scrollbarThumbHeight();
 			int thumbY = y + (int) ((h - thumb) * (this.scroll / this.maxScroll()));
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER_BACKGROUND, sx, y, SCROLLBAR_WIDTH, h);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER, sx, thumbY, SCROLLBAR_WIDTH, thumb);
+			g.blitSprite(GuiPipeline.TEXTURED, SCROLLER_BACKGROUND, sx, y, SCROLLBAR_WIDTH, h);
+			g.blitSprite(GuiPipeline.TEXTURED, SCROLLER, sx, thumbY, SCROLLBAR_WIDTH, thumb);
 		}
 
 		// Tooltips are drawn after the frame outside our GUI-scale transform, so convert back to real coordinates.
@@ -440,7 +441,7 @@ public class TileGrid<T extends GridTile> extends AbstractWidget {
 		} else if (key == InputConstants.KEY_PAGEUP || key == InputConstants.KEY_PAGEDOWN) {
 			int visibleRows = Math.max(1, this.getHeight() / (this.tileHeight + this.gap));
 			int delta = visibleRows * this.columns;
-			target = Mth.clamp(key == InputConstants.KEY_PAGEUP ? from - delta : from + delta, 0, n - 1);
+			target = Math.clamp(key == InputConstants.KEY_PAGEUP ? from - delta : from + delta, 0, n - 1);
 		} else {
 			return false;
 		}
@@ -502,13 +503,13 @@ public class TileGrid<T extends GridTile> extends AbstractWidget {
 		if (!this.isMouseOver(mouseX, mouseY) || this.maxScroll() <= 0) {
 			return false;
 		}
-		this.scroll = Mth.clamp(this.scroll - scrollY * Math.max(10, (this.tileHeight + this.gap) / 2.0), 0.0, this.maxScroll());
+		this.scroll = Math.clamp(this.scroll - scrollY * Math.max(10, (this.tileHeight + this.gap) / 2.0), 0.0, this.maxScroll());
 		return true;
 	}
 
 	private void scrollTo(double mouseY) {
 		int thumb = this.scrollbarThumbHeight();
 		double fraction = (mouseY - this.getY() - thumb / 2.0) / Math.max(1, this.getHeight() - thumb);
-		this.scroll = Mth.clamp(fraction * this.maxScroll(), 0.0, this.maxScroll());
+		this.scroll = Math.clamp(fraction * this.maxScroll(), 0.0, this.maxScroll());
 	}
 }

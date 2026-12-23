@@ -1,4 +1,4 @@
-# Grid Select (Fabric, Minecraft 26.3)
+# Grid Select (Fabric, Minecraft 26.4 and 26.4.1)
 
 Grid Select replaces the **Select World** and **Play Multiplayer** lists with a grid of tiles you can customise. Each tile shows its icon, name and small info icons. Hovering or selecting a tile shows more detail. The screens still look like vanilla: the same list background, separators, buttons and white selection outline.
 
@@ -6,7 +6,7 @@ Grid Select replaces the **Select World** and **Play Multiplayer** lists with a 
 
 **World tiles**
 - Shows the world icon (cropped so it doesn't stretch), the world name and when you last played it.
-- Info icons, drawn from the game's own item textures (real items can't be created on the title screen in 26.3):
+- Info icons, drawn from the game's own item textures (real items can't be created on the title screen):
   - Game mode: iron sword for Survival, grass block for Creative, map for Adventure, Eye of Ender for Spectator.
   - Difficulty: poppy for Peaceful, then rotten flesh, bone and wither rose for Easy, Normal and Hard.
   - Hardcore heart, a command block minecart if cheats are on, and an XP bottle for experimental features.
@@ -68,17 +68,17 @@ Open them with the painting button next to the search box, or from Mod Menu if y
 
 | Option | What it does |
 | --- | --- |
-| Grid for Worlds / Grid for Servers | Turn the grid on or off for each screen |
-| Tile Style | **Card** (big picture on top) or **Compact** (small picture beside the text) |
-| Tile Size | Preferred tile width, 80–320px |
-| Tile Spacing | Gap between tiles |
+| Worlds / Servers | Turn the grid on or off for each screen |
+| Style | **Card** (big picture on top) or **Compact** (small picture beside the text) |
+| Size | Preferred tile width, 80–320px |
+| Spacing | Gap between tiles |
 | Columns | Auto (as many as fit) or a fixed number |
 | Fill Row Width | Stretch tiles slightly so rows fill the page |
-| Page Margins | Empty space on the left and right, as a % of screen width |
-| Max Page Width | Limit on how wide the grid can get (useful on ultrawide screens), or unlimited |
+| Side Margins | Empty space on the left and right, as a % of screen width |
+| Max Width | Limit on how wide the grid can get (useful on ultrawide screens), or unlimited |
 | GUI Scale | GUI scale for these two screens only. The rest of the game keeps its normal scale |
 | Info Icons, Details on Hover, Hover Tooltips, Details Bar, Animations | Turn each one on or off |
-| Show Server Addresses | Off by default so server IPs don't show up in streams or screenshots |
+| Server Addresses | Off by default so server IPs don't show up in streams or screenshots |
 
 Settings are saved in `config/gridselect.json`.
 
@@ -90,7 +90,7 @@ You need Java 25 and an internet connection, so Gradle can download Minecraft, L
 ./gradlew build
 ```
 
-The mod jar ends up in `build/libs/`. Put it in your `mods` folder along with Fabric Loader 0.19.5 or newer. Fabric API isn't needed at runtime. `./gradlew runClient` starts a test client.
+The mod jar ends up in `build/libs/`. Put it in your `mods` folder along with Fabric Loader 0.20.1 or newer. Fabric API isn't needed at runtime. `./gradlew runClient` starts a test client.
 
 ### Building on GitHub (no local setup needed)
 
@@ -102,14 +102,7 @@ The mod jar ends up in `build/libs/`. Put it in your `mods` folder along with Fa
 
 If a build fails, the compiler output is in the run log, and Gradle's reports are uploaded as a `build-reports` artifact.
 
-### If something doesn't compile
-
-The code was written for the 26.3 names used by Fabric API and Mod Menu's 26.3 branches, but it hasn't been compiled against the real game jar yet. If the compiler complains, look at these first:
-
-- **`GuiGraphicsExtractor`**: `blit`, `fillGradient` and `setTooltipForNextFrame(List<FormattedCharSequence>, x, y)` are used in `TileRenderer`, `TileGrid`, `Draw` and `IconButton`.
-- **`LevelSummary`** getters, in `WorldTile` and `WorldGridScreen`.
-- **`OptionInstance`**, in `GridConfigScreen`.
-- **`MouseButtonEvent`**, specifically its `buttonInfo()` accessor, in `GridScreen.scaled`.
+### Values read through reflection
 
 A few values that moved around in recent versions are read through reflection, so they can't break the build: world difficulty, the server ping call and the window's GUI scale. If one of those lookups fails, that one detail is hidden and the rest of the screen still works.
 

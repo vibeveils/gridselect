@@ -15,7 +15,7 @@ public final class Texts {
 	public static List<Component> lines(Component text) {
 		List<Component> lines = new ArrayList<>();
 		MutableComponent[] current = {Component.empty()};
-		text.visit((style, content) -> {
+		text.visitWithoutResult((style, content) -> {
 			String[] parts = content.split("\n", -1);
 			for (int i = 0; i < parts.length; i++) {
 				if (i > 0) {

@@ -3,8 +3,8 @@ package dev.gridselect.gui;
 import dev.gridselect.util.Draw;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -39,13 +39,13 @@ public class IconButton extends Button.Plain {
 	}
 
 	@Override
-	public void extractContents(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-		Identifier sprite = !this.active ? BUTTON_DISABLED : this.isHoveredOrFocused() ? BUTTON_HIGHLIGHTED : BUTTON;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
+	public void extractContents(GuiGraphicsExtractor g) {
+		Identifier sprite = !this.active ? BUTTON_DISABLED : this.isHighlighted() ? BUTTON_HIGHLIGHTED : BUTTON;
+		g.blitSprite(GuiPipeline.TEXTURED, sprite, this.getX(), this.getY(), this.getWidth(), this.getHeight());
 		int iconSize = Math.min(16, this.getWidth() - 4);
 		Draw.icon(g, this.icon.texture, this.getX() + (this.getWidth() - iconSize) / 2, this.getY() + (this.getHeight() - iconSize) / 2, iconSize, iconSize);
 
-		if (this.isHoveredOrFocused()) {
+		if (this.isHighlighted()) {
 			// Drawn by hand (not a widget Tooltip) so it lands in the right place under Grid Select's own GUI scale.
 			double scale = this.uiScale.getAsDouble();
 			g.setTooltipForNextFrame(Minecraft.getInstance().font.split(this.getMessage(), 200),

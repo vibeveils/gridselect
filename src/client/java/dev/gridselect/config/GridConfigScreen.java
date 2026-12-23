@@ -1,122 +1,77 @@
 package dev.gridselect.config;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.OptionInstance;
-import net.minecraft.client.Options;
+import java.util.List;
+
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.gui.screens.options.OptionsSubScreen;
-import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 
-import java.util.Arrays;
-import java.util.function.Consumer;
-
-/**
- * Vanilla-style options screen (same widgets as Video Settings), so it is fully usable with Tab / arrow keys
- * and the narrator out of the box. Changes apply immediately and are saved when the screen closes.
- */
-public class GridConfigScreen extends OptionsSubScreen {
+/** Settings: what the grids show, and how they are laid out. Changes apply immediately. */
+public class GridConfigScreen extends OptionsMenu<GridConfig> {
 	private static final String P = "gridselect.option.";
+	/** Slider position after the widest page width; stored as 0. */
+	private static final int UNLIMITED = GridConfig.Limits.CONTENT_WIDTH_MAX + GridConfig.Limits.CONTENT_WIDTH_STEP;
+
+	public static final int CONTENTS = 0;
+	public static final int LAYOUT = 1;
 
 	public GridConfigScreen(Screen lastScreen) {
-		super(lastScreen, Minecraft.getInstance().options, Component.translatable("gridselect.config.title"));
+		super(lastScreen, Component.translatable("gridselect.config.title"), GridConfig.get(), new GridConfig());
 	}
 
 	@Override
-	protected void addOptions() {
-		if (this.list == null) {
-			return;
-		}
-		GridConfig c = GridConfig.get();
+	protected void addPages() {
+		this.page(t("tab.contents"))
+				.section(t("section.use"))
+				.toggle(name("replaceWorldList"), tip("replaceWorldList"), c -> c.replaceWorldList, (c, v) -> c.replaceWorldList = v)
+				.toggle(name("replaceServerList"), tip("replaceServerList"), c -> c.replaceServerList, (c, v) -> c.replaceServerList = v)
+				.section(t("section.tiles"))
+				.toggle(name("showBadges"), tip("showBadges"), c -> c.showBadges, (c, v) -> c.showBadges = v)
+				.toggle(name("expandOnHover"), tip("expandOnHover"), c -> c.expandOnHover, (c, v) -> c.expandOnHover = v)
+				.toggle(name("showTooltips"), tip("showTooltips"), c -> c.showTooltips, (c, v) -> c.showTooltips = v)
+				.toggle(name("showDetailsBar"), tip("showDetailsBar"), c -> c.showDetailsBar, (c, v) -> c.showDetailsBar = v)
+				.toggle(name("showServerAddresses"), tip("showServerAddresses"), c -> c.showServerAddresses, (c, v) -> c.showServerAddresses = v)
+				.toggle(name("animations"), tip("animations"), c -> c.animations, (c, v) -> c.animations = v);
 
-		this.list.addSmall(
-				bool("replaceWorldList", c.replaceWorldList, v -> c.replaceWorldList = v),
-				bool("replaceServerList", c.replaceServerList, v -> c.replaceServerList = v)
-		);
-		this.list.addSmall(
-				enumOption("tileStyle", TileStyle.class, c.tileStyle, TileStyle::displayName, v -> c.tileStyle = v),
-				intRange("tileWidth", GridConfig.Limits.TILE_WIDTH_MIN, GridConfig.Limits.TILE_WIDTH_MAX, c.tileWidth,
-						v -> Component.translatable("gridselect.value.pixels", v), v -> c.tileWidth = v),
-				intRange("tileSpacing", 0, GridConfig.Limits.SPACING_MAX, c.tileSpacing,
-						v -> Component.translatable("gridselect.value.pixels", v), v -> c.tileSpacing = v),
-				intRange("columns", 0, GridConfig.Limits.COLUMNS_MAX, c.columns,
-						v -> v == 0 ? Component.translatable("gridselect.value.auto") : Component.literal(Integer.toString(v)),
-						v -> c.columns = v),
-				bool("stretchTiles", c.stretchTiles, v -> c.stretchTiles = v)
-		);
-		int widthSteps = GridConfig.Limits.CONTENT_WIDTH_MAX / GridConfig.Limits.CONTENT_WIDTH_STEP;
-		int minSteps = GridConfig.Limits.CONTENT_WIDTH_MIN / GridConfig.Limits.CONTENT_WIDTH_STEP;
-		this.list.addSmall(
-				intRange("sideMargin", 0, GridConfig.Limits.MARGIN_MAX, c.sideMarginPercent,
-						v -> Component.translatable("gridselect.value.percent", v), v -> c.sideMarginPercent = v),
-				// Dragging the slider all the way to the right means "unlimited".
-				intRange("maxContentWidth", minSteps, widthSteps + 1,
-						c.maxContentWidth == 0 ? widthSteps + 1 : c.maxContentWidth / GridConfig.Limits.CONTENT_WIDTH_STEP,
-						v -> v > widthSteps
-								? Component.translatable("gridselect.value.unlimited")
-								: Component.translatable("gridselect.value.pixels", v * GridConfig.Limits.CONTENT_WIDTH_STEP),
-						v -> c.maxContentWidth = v > widthSteps ? 0 : v * GridConfig.Limits.CONTENT_WIDTH_STEP),
-				intRange("guiScale", 0, GridConfig.Limits.GUI_SCALE_MAX, c.guiScale,
-						v -> v == 0 ? Component.translatable("gridselect.value.gameScale") : Component.literal(Integer.toString(v)),
-						v -> c.guiScale = v)
-		);
-		this.list.addSmall(
-				bool("showBadges", c.showBadges, v -> c.showBadges = v),
-				bool("expandOnHover", c.expandOnHover, v -> c.expandOnHover = v),
-				bool("showTooltips", c.showTooltips, v -> c.showTooltips = v),
-				bool("showDetailsBar", c.showDetailsBar, v -> c.showDetailsBar = v),
-				bool("showServerAddresses", c.showServerAddresses, v -> c.showServerAddresses = v),
-				bool("animations", c.animations, v -> c.animations = v)
-		);
+		this.page(t("tab.layout"))
+				.section(t("section.tileLayout"))
+				.choice(name("tileStyle"), tip("tileStyle"), List.of(TileStyle.values()), TileStyle::displayName, c -> c.tileStyle, (c, v) -> c.tileStyle = v)
+				.slider(name("tileWidth"), tip("tileWidth"), range(GridConfig.Limits.TILE_WIDTH_MIN, GridConfig.Limits.TILE_WIDTH_MAX, 5),
+						v -> value("pixels", v), c -> c.tileWidth, (c, v) -> c.tileWidth = v)
+				.slider(name("columns"), tip("columns"), range(0, GridConfig.Limits.COLUMNS_MAX, 1),
+						v -> v == 0 ? value("auto") : Component.literal(Integer.toString(v)), c -> c.columns, (c, v) -> c.columns = v)
+				.slider(name("tileSpacing"), tip("tileSpacing"), range(0, GridConfig.Limits.SPACING_MAX, 1),
+						v -> value("pixels", v), c -> c.tileSpacing, (c, v) -> c.tileSpacing = v)
+				.toggle(name("stretchTiles"), tip("stretchTiles"), c -> c.stretchTiles, (c, v) -> c.stretchTiles = v)
+				.section(t("section.page"))
+				.slider(name("sideMargin"), tip("sideMargin"), range(0, GridConfig.Limits.MARGIN_MAX, 1),
+						v -> value("percent", v), c -> c.sideMarginPercent, (c, v) -> c.sideMarginPercent = v)
+				.slider(name("maxContentWidth"), tip("maxContentWidth"),
+						range(GridConfig.Limits.CONTENT_WIDTH_MIN, UNLIMITED, GridConfig.Limits.CONTENT_WIDTH_STEP),
+						v -> v >= UNLIMITED ? value("unlimited") : value("pixels", v),
+						c -> c.maxContentWidth == 0 ? UNLIMITED : c.maxContentWidth,
+						(c, v) -> c.maxContentWidth = v >= UNLIMITED ? 0 : v)
+				.slider(name("guiScale"), tip("guiScale"), range(0, GridConfig.Limits.GUI_SCALE_MAX, 1),
+						v -> v == 0 ? value("gameScale") : Component.literal(Integer.toString(v)), c -> c.guiScale, (c, v) -> c.guiScale = v);
 	}
 
 	@Override
-	public void removed() {
+	protected void save() {
 		GridConfig.save();
-		super.removed();
 	}
 
-	// --- Option builders ------------------------------------------------------------------------
-
-	private static <T> OptionInstance.TooltipSupplier<T> typedTooltip(String key) {
-		return OptionInstance.cachedConstantTooltip(Component.translatable(P + key + ".tooltip"));
+	private static Component t(String key) {
+		return Component.translatable("gridselect.config." + key);
 	}
 
-	private static OptionInstance<Boolean> bool(String key, boolean initial, Consumer<Boolean> setter) {
-		return new OptionInstance<>(
-				P + key,
-				typedTooltip(key),
-				(caption, value) -> value ? CommonComponents.OPTION_ON : CommonComponents.OPTION_OFF,
-				OptionInstance.BOOLEAN_VALUES,
-				initial,
-				value -> setter.accept(value)
-		);
+	private static Component name(String key) {
+		return Component.translatable(P + key);
 	}
 
-	private static <E extends Enum<E>> OptionInstance<E> enumOption(String key, Class<E> type, E initial,
-			java.util.function.Function<E, Component> names, Consumer<E> setter) {
-		E[] values = type.getEnumConstants();
-		Codec<E> codec = Codec.INT.xmap(i -> values[Math.floorMod(i, values.length)], Enum::ordinal);
-		return new OptionInstance<>(
-				P + key,
-				typedTooltip(key),
-				(caption, value) -> names.apply(value),
-				new OptionInstance.Enum<>(Arrays.asList(values), codec),
-				initial,
-				value -> setter.accept(value)
-		);
+	private static Component tip(String key) {
+		return Component.translatable(P + key + ".tooltip");
 	}
 
-	private static OptionInstance<Integer> intRange(String key, int min, int max, int initial,
-			java.util.function.IntFunction<Component> valueText, Consumer<Integer> setter) {
-		return new OptionInstance<>(
-				P + key,
-				typedTooltip(key),
-				(caption, value) -> Options.genericValueLabel(caption, valueText.apply(value)),
-				new OptionInstance.IntRange(min, max),
-				Math.max(min, Math.min(max, initial)),
-				value -> setter.accept(value)
-		);
+	private static Component value(String key, Object... args) {
+		return Component.translatable("gridselect.value." + key, args);
 	}
 }
